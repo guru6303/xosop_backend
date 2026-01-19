@@ -1,3 +1,9 @@
+<<<<<<< HEAD
 __pycache__/
 venv/
 .env
+=======
+__pycache__/
+venv/
+.env
+>>>>>>> 935f3675df69456a37350128b9a24843b9538892

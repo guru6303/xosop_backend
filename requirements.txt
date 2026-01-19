@@ -1,2 +1,7 @@
+<<<<<<< HEAD
 fastapi
 uvicorn
+=======
+fastapi
+uvicorn
+>>>>>>> 935f3675df69456a37350128b9a24843b9538892
