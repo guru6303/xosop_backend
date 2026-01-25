@@ -1,23 +1,28 @@
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from models import UserRegister, UserLogin
+from security import hash_password, verify_password, create_access_token
 
-router = APIRouter()
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
-users = {}
-
-class RegisterRequest(BaseModel):
-    email: str
-    password: str
+# TEMP in-memory user store
+users_db = {}
 
 @router.post("/register")
-def register(data: RegisterRequest):
-    if data.email in users:
+def register(user: UserRegister):
+    if user.email in users_db:
         raise HTTPException(status_code=400, detail="User already exists")
-    users[data.email] = data.password
+
+    users_db[user.email] = {
+        "email": user.email,
+        "password": hash_password(user.password)
+    }
     return {"message": "User registered successfully"}
 
 @router.post("/login")
-def login(data: RegisterRequest):
-    if users.get(data.email) != data.password:
+def login(user: UserLogin):
+    db_user = users_db.get(user.email)
+    if not db_user or not verify_password(user.password, db_user["password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    return {"message": "Login successful"}
+
+    token = create_access_token({"sub": user.email})
+    return {"access_token": token, "token_type": "bearer"}
